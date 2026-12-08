@@ -22,7 +22,7 @@ This is the last round of a job interview, and an auditor is sitting in. You bui
 > - Build a network ACL that locks the data subnets a second time
 > - Prove every claim the auditor will test, then tear it all down (a NAT Gateway bills every hour)
 
-**Time:** 90-105 min | **Cost:** free (the NAT Gateway costs about five cents an hour; delete it the same day) | **You need:** an AWS administrator user, the AWS CLI v2 configured for it, Python 3 and a terminal.
+**Time:** 90-105 min | **Cost:** about five cents an hour for the NAT Gateway (delete it the same day) | **You need:** an AWS administrator user, the AWS CLI v2 configured for it, Python 3 and a terminal.
 
 ---
 
@@ -97,6 +97,8 @@ Everything is under the **VPC** service. **1:** *Your VPCs → Create VPC → VP
 ## Round 3 - One security group per tier
 
 Create `clippy-web`, `clippy-app` and `clippy-data` in the VPC (*VPC → Security groups → Create security group*; for the second and third, pick *Custom* as the source and start typing the group's name), tagged `lab = aws-vpc-three-tier` and `student = <handle>`:
+
+> **Warning** The form preselects the **default VPC**. Change **VPC** to yours for each of the three groups, or `verify.sh` will not find them.
 
 | Group | Inbound |
 |-------|---------|

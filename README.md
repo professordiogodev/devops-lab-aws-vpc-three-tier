@@ -3,7 +3,7 @@
 | | |
 |-|-|
 | **Time** | 90-105 min |
-| **Cost** | free (the NAT Gateway is optional and you delete it the same day) |
+| **Cost** | about five cents an hour for the NAT Gateway (delete it the same day) |
 | **You need** | An AWS administrator user (the IAM lab), the AWS CLI v2 configured for it, Python 3 and a terminal |
 
 ## How this lab works
@@ -45,7 +45,7 @@ This is the last round of a job interview, and an auditor is sitting in. You bui
 > - Build a network ACL that locks the data subnets a second time
 > - Prove every claim the auditor will test, then tear it all down (a NAT Gateway bills every hour)
 
-**Time:** 90-105 min | **Cost:** free (the NAT Gateway costs about five cents an hour; delete it the same day) | **You need:** an AWS administrator user, the AWS CLI v2 configured for it, Python 3 and a terminal.
+**Time:** 90-105 min | **Cost:** about five cents an hour for the NAT Gateway (delete it the same day) | **You need:** an AWS administrator user, the AWS CLI v2 configured for it, Python 3 and a terminal.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -125,6 +125,9 @@ Everything is under the **VPC** service. **1:** *Your VPCs → Create VPC → VP
 
 Create `clippy-web`, `clippy-app` and `clippy-data` in the VPC (*VPC → Security groups → Create security group*; for the second and third, pick *Custom* as the source and start typing the group's name), tagged `lab = aws-vpc-three-tier` and `student = <handle>`:
 
+> [!WARNING]
+> **Warning** The form preselects the **default VPC**. Change **VPC** to yours for each of the three groups, or `verify.sh` will not find them.
+
 | Group | Inbound |
 |-------|---------|
 | `clippy-web` | TCP 80 and 443 from `0.0.0.0/0` |
@@ -165,7 +168,7 @@ aws ec2 describe-network-acls --filters "Name=tag:student,Values=$(bash .lab/han
 
 ## Round 6 - Prove it
 
-<p align="center"><img src="assets/gifs/verify.gif?v=aedf5cf0" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED 19 of 19 for the three-tier VPC with security groups and network ACLs"></p>
+<p align="center"><img src="assets/gifs/verify.gif?v=aedf5cf0" width="640" alt="Terminal recording: verify.sh ending with ALL CHECKS PASSED 20 of 20 for the three-tier VPC with security groups and network ACLs"></p>
 
 ```bash
 ./verify.sh

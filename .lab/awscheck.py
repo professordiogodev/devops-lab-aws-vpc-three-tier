@@ -78,7 +78,15 @@ def ing(name):
         return None
     return [r for r in (aws("ec2", "describe-security-group-rules", "--filters", "Name=group-id,Values=" + g["GroupId"]) or {}).get("SecurityGroupRules", []) if not r["IsEgress"]]
 w, a, d = ing("clippy-web"), ing("clippy-app"), ing("clippy-data")
-check("security groups clippy-web, clippy-app and clippy-data exist", None not in (w, a, d))
+missing = [n for n in ("clippy-web", "clippy-app", "clippy-data") if n not in sgs]
+hint = "missing in your VPC %s: %s" % (V, ", ".join(missing))
+if missing:
+    other = (aws("ec2", "describe-security-groups", "--filters", "Name=group-name,Values=" + ",".join(missing)) or {}).get("SecurityGroups", [])
+    # only groups that are yours or that nobody has claimed with a student tag
+    stray = ["%s in %s" % (g["GroupName"], g["VpcId"]) for g in other if g.get("VpcId") != V and next((t["Value"] for t in g.get("Tags", []) if t["Key"] == "student"), H) == H]
+    if stray:
+        hint += ". Found %s: if it is yours, it was created in the wrong VPC (the console preselects the default one). Delete it and create it again in %s" % ("; ".join(stray), V)
+check("security groups clippy-web, clippy-app and clippy-data exist in your VPC", not missing, hint)
 check("clippy-web: 80 and 443 from anywhere, nothing else", w is not None and sorted(r["FromPort"] for r in w) == [80, 443] and all(r.get("CidrIpv4") == "0.0.0.0/0" for r in w))
 check("clippy-app: port 8000 from the clippy-web group only", a is not None and len(a) == 1 and a[0]["FromPort"] == 8000 and a[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-web", {}).get("GroupId"))
 check("clippy-data: port 5432 from the clippy-app group only", d is not None and len(d) == 1 and d[0]["FromPort"] == 5432 and d[0].get("ReferencedGroupInfo", {}).get("GroupId") == sgs.get("clippy-app", {}).get("GroupId"))
